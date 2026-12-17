@@ -1,7 +1,9 @@
 package com.orochi.spotifybar.client;
 
 import com.orochi.spotifybar.spotify.SpotifyException;
+import com.orochi.spotifybar.config.SpotifyConfig;
 import net.minecraft.client.Minecraft;
+import net.minecraft.locale.Language;
 import net.minecraft.network.chat.Component;
 
 import java.util.Locale;
@@ -18,10 +20,12 @@ final class Errors {
             t = t.getCause();
         }
         if (t instanceof SpotifyException se) {
-            return switch (se.kind()) {
-                case OTHER -> Component.translatable("screen.spotifybar.error.other", String.valueOf(se.getMessage()));
-                default -> Component.translatable("screen.spotifybar.error." + se.kind().name().toLowerCase(Locale.ROOT));
-            };
+            boolean yt = SpotifyConfig.SOURCE.get() == SpotifyConfig.Source.YOUTUBE_MUSIC;
+            String base = "screen.spotifybar.error." + se.kind().name().toLowerCase(Locale.ROOT);
+            String key = yt && Language.getInstance().has(base + ".yt") ? base + ".yt" : base;
+            return se.kind() == SpotifyException.Kind.OTHER
+                    ? Component.translatable(yt ? "screen.spotifybar.error.other.yt" : base, String.valueOf(se.getMessage()))
+                    : Component.translatable(key);
         }
         return Component.translatable("screen.spotifybar.error.other", String.valueOf(t.getMessage()));
     }

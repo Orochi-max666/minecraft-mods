@@ -5,7 +5,7 @@ import com.orochi.spotifybar.config.SpotifyConfig;
 import com.orochi.spotifybar.spotify.SpotifyModels.Item;
 import com.orochi.spotifybar.spotify.SpotifyModels.Playback;
 import com.orochi.spotifybar.spotify.SpotifyModels.Track;
-import com.orochi.spotifybar.spotify.SpotifyService;
+import com.orochi.spotifybar.spotify.MusicService;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
@@ -54,6 +54,7 @@ public final class InventoryBar {
     private static int scroll;
     private static List<Item> playlists = List.of();
     private static boolean playlistsLoaded;
+    private static MusicService lastService;
     private static boolean loading;
     private static boolean seeking;
     private static double seekRatio;
@@ -74,6 +75,14 @@ public final class InventoryBar {
 
     /** Reinicia el estado transitorio cuando se abre una pantalla distinta. */
     private static void sync(Screen screen) {
+        MusicService current = SpotifyClient.service();
+        if (current != lastService) {
+            // cambio de fuente (Spotify <-> YouTube Music): las playlists de una no valen para la otra
+            lastService = current;
+            playlists = List.of();
+            playlistsLoaded = false;
+            open = false;
+        }
         if (screen != lastScreen) {
             lastScreen = screen;
             open = false;
@@ -116,7 +125,9 @@ public final class InventoryBar {
             clusterRight = volume.x() - 8;
         }
         int by = y + 5;
-        Rect list = new Rect(clusterRight - 52, by, 52, 16);
+        // sin boton de playlists si la fuente no permite explorar (YouTube Music)
+        int listW = SpotifyClient.service().supportsBrowse() ? 52 : 0;
+        Rect list = new Rect(clusterRight - listW, by, listW, 16);
         Rect repeat = new Rect(list.x() - 20, by, 18, 16);
         Rect shuffle = new Rect(repeat.x() - 20, by, 18, 16);
         Rect next = new Rect(shuffle.x() - 20, by, 18, 16);
@@ -189,7 +200,7 @@ public final class InventoryBar {
         int mx = event.getMouseX();
         int my = event.getMouseY();
 
-        SpotifyService svc = SpotifyClient.service();
+        MusicService svc = SpotifyClient.service();
         Playback pb = svc.playback();
         Track track = pb.track();
 
@@ -230,7 +241,9 @@ public final class InventoryBar {
             default -> WHITE;
         };
         button(g, font, l.repeat(), Component.translatable("screen.spotifybar.repeat").getString(), repeatColor, mx, my);
-        button(g, font, l.list(), Component.translatable("screen.spotifybar.inv.playlists").getString(), open ? GREEN : WHITE, mx, my);
+        if (l.list().w() > 0) {
+            button(g, font, l.list(), Component.translatable("screen.spotifybar.inv.playlists").getString(), open ? GREEN : WHITE, mx, my);
+        }
 
         // volumen
         if (l.volume() != null) {
@@ -317,7 +330,7 @@ public final class InventoryBar {
             return;
         }
 
-        SpotifyService svc = SpotifyClient.service();
+        MusicService svc = SpotifyClient.service();
         if (inDropdown) {
             int index = (int) ((my - l.dropdown().y() - 2 + scroll) / ROW);
             if (index >= 0 && index < playlists.size()) {
@@ -378,7 +391,7 @@ public final class InventoryBar {
         if (!applies(event.getScreen()) || !(seeking || draggingVolume) || event.getButton() != 0) {
             return;
         }
-        SpotifyService svc = SpotifyClient.service();
+        MusicService svc = SpotifyClient.service();
         if (seeking) {
             seeking = false;
             Track t = svc.playback().track();

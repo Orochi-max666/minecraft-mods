@@ -4,7 +4,7 @@ import com.orochi.spotifybar.config.SpotifyConfig;
 import com.orochi.spotifybar.config.SpotifyConfig.HudMode;
 import com.orochi.spotifybar.spotify.SpotifyModels.Playback;
 import com.orochi.spotifybar.spotify.SpotifyModels.Track;
-import com.orochi.spotifybar.spotify.SpotifyService;
+import com.orochi.spotifybar.spotify.MusicService;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.DeltaTracker;
@@ -35,7 +35,7 @@ public final class SpotifyHud implements LayeredDraw.Layer {
         if (mode == HudMode.OFF || mc.options.hideGui || mc.getDebugOverlay().showDebugScreen() || mc.screen instanceof SpotifyScreen) {
             return;
         }
-        SpotifyService svc = SpotifyClient.service();
+        MusicService svc = SpotifyClient.service();
         if (!svc.isLoggedIn()) {
             return;
         }

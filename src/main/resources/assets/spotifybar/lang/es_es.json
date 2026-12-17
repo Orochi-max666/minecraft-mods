@@ -34,5 +34,17 @@
   "screen.spotifybar.error.other": "Spotify: %s",
   "screen.spotifybar.inv.playlists": "Playlists",
   "screen.spotifybar.inv.nothing": "Nada sonando",
-  "screen.spotifybar.inv.loading": "Cargando..."
+  "screen.spotifybar.inv.loading": "Cargando...",
+  "screen.spotifybar.source": "Fuente: %s",
+  "screen.spotifybar.source.spotify": "Spotify",
+  "screen.spotifybar.source.ytmusic": "YouTube Music",
+  "screen.spotifybar.title.ytmusic": "YouTube Music",
+  "screen.spotifybar.nothing_playing.ytmusic": "No suena nada (reproduce algo en la app de YouTube Music)",
+  "screen.spotifybar.yt_hint": "Elige la musica en la app de YouTube Music; desde aqui la controlas.",
+  "screen.spotifybar.login.yt_help": "Para conectar: 1) abre la app de escritorio de YouTube Music (th-ch). 2) Activa el plugin 'API Server' en su menu Plugins (direccion %s). 3) Pulsa Conectar y da a Permitir en el dialogo que muestra la app.",
+  "screen.spotifybar.login.yt_waiting": "Esperando... acepta la solicitud en la app de YouTube Music.",
+  "screen.spotifybar.error.not_logged_in.yt": "No conectado a YouTube Music. Abre la barra (K) para conectar.",
+  "screen.spotifybar.error.auth_failed.yt": "YouTube Music rechazo la conexion. Reconecta desde la barra.",
+  "screen.spotifybar.error.network.yt": "No se alcanza YouTube Music. Esta la app abierta con el plugin API Server activado?",
+  "screen.spotifybar.error.other.yt": "YouTube Music: %s"
 }

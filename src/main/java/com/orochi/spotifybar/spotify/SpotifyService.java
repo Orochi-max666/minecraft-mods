@@ -22,7 +22,7 @@ import java.util.function.Consumer;
  * Fachada que usa el resto del mod. Todo lo que toca la red va a hilos de fondo; los metodos de estado
  * ({@link #playback()}, {@link #progressMs()}...) son seguros de llamar desde el hilo de render.
  */
-public final class SpotifyService {
+public final class SpotifyService implements MusicService {
     public static final String ACCOUNTS_BASE = "https://accounts.spotify.com";
     public static final String API_BASE = "https://api.spotify.com";
 
@@ -58,6 +58,7 @@ public final class SpotifyService {
 
     // ------------------------------------------------------------------ sesion
 
+    @Override
     public boolean isLoggedIn() {
         return auth.isLoggedIn();
     }
@@ -82,6 +83,7 @@ public final class SpotifyService {
         auth.cancelLogin();
     }
 
+    @Override
     public void logout() {
         auth.logout();
         snapshot = Snapshot.EMPTY;
@@ -89,11 +91,13 @@ public final class SpotifyService {
 
     // ------------------------------------------------------------------ estado
 
+    @Override
     public Playback playback() {
         return snapshot.playback();
     }
 
     /** Progreso interpolado entre sondeos para que la barra avance suave. */
+    @Override
     public long progressMs() {
         Snapshot s = snapshot;
         long p = s.playback().progressMs();
@@ -107,6 +111,7 @@ public final class SpotifyService {
     }
 
     /** Ultimo error del sondeo periodico (o null si el ultimo sondeo fue bien). */
+    @Override
     public SpotifyException lastPollError() {
         return lastPollError;
     }
@@ -117,11 +122,13 @@ public final class SpotifyService {
 
     // ------------------------------------------------------------------ sondeo
 
+    @Override
     public synchronized void startPolling(int intervalSeconds) {
         if (pollTask != null) pollTask.cancel(false);
         pollTask = exec.scheduleWithFixedDelay(this::pollSafe, 0, Math.max(1, intervalSeconds), TimeUnit.SECONDS);
     }
 
+    @Override
     public synchronized void stopPolling() {
         if (pollTask != null) {
             pollTask.cancel(false);
@@ -154,6 +161,7 @@ public final class SpotifyService {
 
     // ------------------------------------------------------------------ acciones
 
+    @Override
     public CompletableFuture<Void> togglePlay() {
         return action(() -> {
             Playback p = snapshot.playback();
@@ -167,14 +175,17 @@ public final class SpotifyService {
         });
     }
 
+    @Override
     public CompletableFuture<Void> next() {
         return action(() -> withDevice(api::next));
     }
 
+    @Override
     public CompletableFuture<Void> previous() {
         return action(() -> withDevice(api::previous));
     }
 
+    @Override
     public CompletableFuture<Void> seek(long positionMs) {
         return action(() -> {
             setPlayback(snapshot.playback().withProgress(positionMs));
@@ -182,6 +193,7 @@ public final class SpotifyService {
         });
     }
 
+    @Override
     public CompletableFuture<Void> setVolume(int percent) {
         return action(() -> {
             setPlayback(snapshot.playback().withVolume(percent));
@@ -189,6 +201,7 @@ public final class SpotifyService {
         });
     }
 
+    @Override
     public CompletableFuture<Void> toggleShuffle() {
         return action(() -> {
             boolean on = !snapshot.playback().shuffle();
@@ -198,6 +211,7 @@ public final class SpotifyService {
     }
 
     /** off -> context (repetir playlist) -> track (repetir cancion) -> off. */
+    @Override
     public CompletableFuture<Void> cycleRepeat() {
         return action(() -> {
             String next = switch (snapshot.playback().repeat()) {
@@ -210,6 +224,7 @@ public final class SpotifyService {
         });
     }
 
+    @Override
     public CompletableFuture<Void> playContext(String contextUri) {
         JsonObject body = new JsonObject();
         body.addProperty("context_uri", contextUri);
@@ -217,6 +232,7 @@ public final class SpotifyService {
     }
 
     /** Reproduce una lista de canciones empezando por {@code offset}. */
+    @Override
     public CompletableFuture<Void> playTracks(List<String> uris, int offset) {
         JsonObject body = new JsonObject();
         JsonArray arr = new JsonArray();
@@ -228,10 +244,17 @@ public final class SpotifyService {
         return action(() -> withDevice(device -> api.play(body, device)));
     }
 
+    @Override
+    public boolean supportsBrowse() {
+        return true;
+    }
+
+    @Override
     public CompletableFuture<List<Item>> playlists() {
         return CompletableFuture.supplyAsync(api::playlists, exec);
     }
 
+    @Override
     public CompletableFuture<List<Item>> search(String query) {
         return CompletableFuture.supplyAsync(() -> api.search(query), exec);
     }

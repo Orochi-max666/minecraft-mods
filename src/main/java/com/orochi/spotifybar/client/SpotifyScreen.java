@@ -6,7 +6,9 @@ import com.orochi.spotifybar.spotify.SpotifyModels.Item;
 import com.orochi.spotifybar.spotify.SpotifyModels.ItemKind;
 import com.orochi.spotifybar.spotify.SpotifyModels.Playback;
 import com.orochi.spotifybar.spotify.SpotifyModels.Track;
+import com.orochi.spotifybar.spotify.MusicService;
 import com.orochi.spotifybar.spotify.SpotifyService;
+import com.orochi.spotifybar.spotify.YtMusicService;
 import net.minecraft.ChatFormatting;
 import net.minecraft.Util;
 import net.minecraft.client.gui.Font;
@@ -35,7 +37,7 @@ public class SpotifyScreen extends Screen {
 
     private enum Tab { PLAYLISTS, SEARCH }
 
-    private final SpotifyService svc = SpotifyClient.service();
+    private MusicService svc = SpotifyClient.service();
 
     // diseno
     private int left;
@@ -102,7 +104,51 @@ public class SpotifyScreen extends Screen {
         }
     }
 
+    private boolean isYt() {
+        return svc instanceof YtMusicService;
+    }
+
+    /** Boton para alternar la fuente de musica (solo visible cuando no hay sesion iniciada). */
+    private void addSourceButton() {
+        Component label = Component.translatable("screen.spotifybar.source", Component.translatable(
+                isYt() ? "screen.spotifybar.source.ytmusic" : "screen.spotifybar.source.spotify"));
+        addRenderableWidget(Button.builder(label, b -> {
+            svc = SpotifyClient.switchSource(isYt() ? SpotifyConfig.Source.SPOTIFY : SpotifyConfig.Source.YOUTUBE_MUSIC);
+            playlists = List.of();
+            searchResults = List.of();
+            playlistsLoaded = false;
+            clearWidgets();
+            clearStatus();
+            init();
+        }).bounds(left + 12, top + panelH - 54, panelW - 24, 20).build());
+    }
+
+    private void initYtLogin() {
+        helpLines = font.split(Component.translatable("screen.spotifybar.login.yt_help",
+                SpotifyConfig.YT_HOST.get() + ":" + SpotifyConfig.YT_PORT.get()), panelW - 24);
+        int y = top + 26 + helpLines.size() * 10 + 10;
+        addRenderableWidget(Button.builder(Component.translatable("screen.spotifybar.login.connect"), b -> connectYt())
+                .bounds(left + 12, y, panelW - 24, 20).build());
+        addSourceButton();
+        addRenderableWidget(Button.builder(Component.translatable("gui.done"), b -> onClose())
+                .bounds(left + 12, top + panelH - 30, panelW - 24, 20).build());
+    }
+
+    private void connectYt() {
+        YtMusicService yt = (YtMusicService) svc;
+        setStatus(Component.translatable("screen.spotifybar.login.yt_waiting"), SpotifyHud.GRAY);
+        yt.connect().whenComplete((ok, err) -> minecraft.execute(() -> {
+            if (err != null) {
+                setStatus(Component.translatable("screen.spotifybar.login.failed", String.valueOf(yt.connectError())), RED);
+            }
+        }));
+    }
+
     private void initLogin() {
+        if (isYt()) {
+            initYtLogin();
+            return;
+        }
         int port = SpotifyConfig.REDIRECT_PORT.get();
         helpLines = font.split(Component.translatable("screen.spotifybar.login.help", SpotifyAuth.redirectUri(port)), panelW - 24);
         int y = top + 26 + helpLines.size() * 10 + 10;
@@ -117,12 +163,13 @@ public class SpotifyScreen extends Screen {
         addRenderableWidget(Button.builder(Component.translatable("screen.spotifybar.login.connect"), b -> connect())
                 .bounds(left + 12, y + 26, half, 20).build());
         addRenderableWidget(Button.builder(Component.translatable("screen.spotifybar.login.copy_link"), b -> {
-            String url = svc.pendingLoginUrl();
+            String url = SpotifyClient.spotify().pendingLoginUrl();
             if (url != null) {
                 minecraft.keyboardHandler.setClipboard(url);
                 setStatus(Component.translatable("screen.spotifybar.login.link_copied"), SpotifyHud.GREEN);
             }
         }).bounds(left + 12 + half + 6, y + 26, half, 20).build());
+        addSourceButton();
         addRenderableWidget(Button.builder(Component.translatable("gui.done"), b -> onClose())
                 .bounds(left + 12, top + panelH - 30, panelW - 24, 20).build());
     }
@@ -166,6 +213,13 @@ public class SpotifyScreen extends Screen {
         barW = panelW - 16 - 60;
         barY = top + 82;
 
+        if (!svc.supportsBrowse()) {
+            // YouTube Music: la musica se elige en la app; aqui solo hay controles
+            listTop = top + 104;
+            listBottom = top + panelH - 20;
+            return;
+        }
+
         int tabY = top + 98;
         int tabW = Math.max(60, (panelW - 16 - 8) / 3);
         addRenderableWidget(Button.builder(Component.translatable("screen.spotifybar.tab.playlists"), b -> setTab(Tab.PLAYLISTS))
@@ -199,7 +253,7 @@ public class SpotifyScreen extends Screen {
         SpotifyConfig.CLIENT_ID.set(id);
         SpotifyConfig.CLIENT_ID.save();
         setStatus(Component.translatable("screen.spotifybar.login.waiting"), SpotifyHud.GRAY);
-        svc.beginLogin(id, SpotifyConfig.REDIRECT_PORT.get(), url -> Util.getPlatform().openUri(url));
+        SpotifyClient.spotify().beginLogin(id, SpotifyConfig.REDIRECT_PORT.get(), url -> Util.getPlatform().openUri(url));
     }
 
     private void setTab(Tab t) {
@@ -302,8 +356,11 @@ public class SpotifyScreen extends Screen {
             return;
         }
         if (!builtLoggedIn) {
-            if (svc.loginState() == SpotifyAuth.LoginState.FAILED && svc.loginError() != null) {
-                setStatus(Component.translatable("screen.spotifybar.login.failed", svc.loginError()), RED);
+            if (!isYt()) {
+                SpotifyService sp = SpotifyClient.spotify();
+                if (sp.loginState() == SpotifyAuth.LoginState.FAILED && sp.loginError() != null) {
+                    setStatus(Component.translatable("screen.spotifybar.login.failed", sp.loginError()), RED);
+                }
             }
             return;
         }
@@ -347,7 +404,7 @@ public class SpotifyScreen extends Screen {
     public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
         // En 1.21 super.render dibuja el fondo (renderBackground) y despues los widgets.
         super.render(g, mouseX, mouseY, partialTick);
-        g.drawString(font, title, left + 8, top + 8, SpotifyHud.GREEN, false);
+        g.drawString(font, Component.translatable(isYt() ? "screen.spotifybar.title.ytmusic" : "screen.spotifybar.title"), left + 8, top + 8, SpotifyHud.GREEN, false);
         if (builtLoggedIn) {
             renderPlayer(g, mouseX, mouseY);
         } else {
@@ -358,7 +415,7 @@ public class SpotifyScreen extends Screen {
             }
         }
         if (!status.getString().isEmpty()) {
-            g.drawString(font, SpotifyHud.fit(font, status.getString(), panelW - 16), left + 8, top + panelH - (builtLoggedIn ? 14 : 44), statusColor, false);
+            g.drawString(font, SpotifyHud.fit(font, status.getString(), panelW - 16), left + 8, top + panelH - (builtLoggedIn ? 14 : 66), statusColor, false);
         }
     }
 
@@ -381,7 +438,7 @@ public class SpotifyScreen extends Screen {
             g.drawString(font, SpotifyHud.fit(font, track.name(), tw), tx, cy - 4, WHITE, false);
             g.drawString(font, SpotifyHud.fit(font, track.artists(), tw), tx, cy + 7, SpotifyHud.GRAY, false);
         } else {
-            g.drawString(font, Component.translatable("screen.spotifybar.nothing_playing"), tx, cy - 4, SpotifyHud.GRAY, false);
+            g.drawString(font, Component.translatable(isYt() ? "screen.spotifybar.nothing_playing.ytmusic" : "screen.spotifybar.nothing_playing"), tx, cy - 4, SpotifyHud.GRAY, false);
         }
         if (pb.device() != null) {
             g.drawString(font, SpotifyHud.fit(font, Component.translatable("screen.spotifybar.device", pb.device().name()).getString(), tw),
@@ -398,6 +455,11 @@ public class SpotifyScreen extends Screen {
         g.fill(barX, barY, barX + (int) (barW * ratio), barY + 5, SpotifyHud.GREEN);
         int knob = barX + (int) (barW * ratio);
         g.fill(knob - 2, barY - 2, knob + 2, barY + 7, WHITE);
+
+        if (!svc.supportsBrowse()) {
+            g.drawString(font, Component.translatable("screen.spotifybar.yt_hint"), left + 8, listTop, SpotifyHud.GRAY, false);
+            return;
+        }
 
         // lista
         g.fill(left + 8, listTop, left + panelW - 8, listBottom, 0x60000000);

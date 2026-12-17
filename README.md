@@ -29,8 +29,19 @@ Mod **solo de cliente** que añade una barra para ver, elegir y cambiar la músi
 El login usa OAuth con PKCE: **no se necesita ni se guarda ningún client secret**. El token de sesión se guarda en
 `~/.spotifybar/tokens.json` (fuera de la carpeta del juego). No lo compartas.
 
+### YouTube Music (alternativa a Spotify)
+El mod tambien puede controlar la app de escritorio **YouTube Music** (proyecto th-ch/youtube-music):
+
+1. Abre la app y activa el plugin **API Server** (menu *Plugins*). Escucha en `127.0.0.1:26538` por defecto.
+2. En el juego pulsa `K`, abajo cambia la fuente a *YouTube Music* y pulsa **Conectar**.
+3. La primera vez la app muestra un dialogo: pulsa **Permitir**. Despues reconecta sola.
+
+Con YouTube Music se controlan reproduccion, siguiente/anterior, barra de progreso, volumen, aleatorio y repeticion,
+tanto en el HUD como en la tira del inventario. **La musica se elige en la app** (no hay playlists ni buscador dentro del
+juego). La fuente tambien se fija en `config/spotifybar-client.toml` (`[source] type`, `[youtube_music] host/port`).
+
 ### Configuración
-`config/spotifybar-client.toml`: `clientId`, `redirectPort`, `pollSeconds`, en `[hud]` `mode`
+`config/spotifybar-client.toml`: `[source] type`, `[youtube_music] host`/`port`, `clientId`, `redirectPort`, `pollSeconds`, en `[hud]` `mode`
 (`ALWAYS` / `ON_TRACK_CHANGE` / `OFF`), `corner` y `scale`, y en `[inventory]` `enabled`.
 
 ### Compilar

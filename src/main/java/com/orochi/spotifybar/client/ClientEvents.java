@@ -1,8 +1,7 @@
 package com.orochi.spotifybar.client;
 
 import com.orochi.spotifybar.SpotifyBarMod;
-import com.orochi.spotifybar.config.SpotifyConfig;
-import com.orochi.spotifybar.spotify.SpotifyService;
+import com.orochi.spotifybar.spotify.MusicService;
 import net.minecraft.client.Minecraft;
 import net.minecraft.resources.ResourceLocation;
 import net.neoforged.api.distmarker.Dist;
@@ -45,7 +44,7 @@ public final class ClientEvents {
             if (mc.level == null || mc.player == null) {
                 return;
             }
-            SpotifyService svc = SpotifyClient.service();
+            MusicService svc = SpotifyClient.service();
 
             while (Keybinds.OPEN.consumeClick()) {
                 if (mc.screen == null) {
@@ -72,12 +71,12 @@ public final class ClientEvents {
 
         @SubscribeEvent
         public static void onLogin(ClientPlayerNetworkEvent.LoggingIn event) {
-            SpotifyClient.service().startPolling(SpotifyConfig.POLL_SECONDS.get());
+            SpotifyClient.startPolling();
         }
 
         @SubscribeEvent
         public static void onLogout(ClientPlayerNetworkEvent.LoggingOut event) {
-            SpotifyClient.service().stopPolling();
+            SpotifyClient.stopPolling();
         }
     }
 }
