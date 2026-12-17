@@ -334,14 +334,19 @@ public class SpotifyScreen extends Screen {
     // ------------------------------------------------------------------ dibujo
 
     @Override
-    public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
-        renderBackground(g);
+    public void renderBackground(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
+        super.renderBackground(g, mouseX, mouseY, partialTick);
         g.fill(left, top, left + panelW, top + panelH, 0xE0101010);
         g.fill(left, top, left + panelW, top + 1, SpotifyHud.GREEN);
         g.fill(left, top + panelH - 1, left + panelW, top + panelH, SpotifyHud.GREEN);
         g.fill(left, top, left + 1, top + panelH, SpotifyHud.GREEN);
         g.fill(left + panelW - 1, top, left + panelW, top + panelH, SpotifyHud.GREEN);
+    }
 
+    @Override
+    public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
+        // En 1.21 super.render dibuja el fondo (renderBackground) y despues los widgets.
+        super.render(g, mouseX, mouseY, partialTick);
         g.drawString(font, title, left + 8, top + 8, SpotifyHud.GREEN, false);
         if (builtLoggedIn) {
             renderPlayer(g, mouseX, mouseY);
@@ -355,7 +360,6 @@ public class SpotifyScreen extends Screen {
         if (!status.getString().isEmpty()) {
             g.drawString(font, SpotifyHud.fit(font, status.getString(), panelW - 16), left + 8, top + panelH - (builtLoggedIn ? 14 : 44), statusColor, false);
         }
-        super.render(g, mouseX, mouseY, partialTick);
     }
 
     private void renderPlayer(GuiGraphics g, int mouseX, int mouseY) {
@@ -480,13 +484,13 @@ public class SpotifyScreen extends Screen {
     }
 
     @Override
-    public boolean mouseScrolled(double mx, double my, double delta) {
+    public boolean mouseScrolled(double mx, double my, double scrollX, double scrollY) {
         if (builtLoggedIn && mx >= left + 8 && mx < left + panelW - 8 && my >= listTop && my < listBottom) {
             int max = Math.max(0, items().size() * ROW_HEIGHT - (listBottom - listTop));
-            scroll = (int) Math.max(0, Math.min(max, scroll - delta * ROW_HEIGHT));
+            scroll = (int) Math.max(0, Math.min(max, scroll - scrollY * ROW_HEIGHT));
             return true;
         }
-        return super.mouseScrolled(mx, my, delta);
+        return super.mouseScrolled(mx, my, scrollX, scrollY);
     }
 
     @Override

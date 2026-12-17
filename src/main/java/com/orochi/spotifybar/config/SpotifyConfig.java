@@ -1,6 +1,6 @@
 package com.orochi.spotifybar.config;
 
-import net.minecraftforge.common.ForgeConfigSpec;
+import net.neoforged.neoforge.common.ModConfigSpec;
 
 /** Configuracion de cliente ({@code config/spotifybar-client.toml}). */
 public final class SpotifyConfig {
@@ -8,17 +8,17 @@ public final class SpotifyConfig {
 
     public enum HudCorner { TOP_LEFT, TOP_RIGHT, BOTTOM_LEFT, BOTTOM_RIGHT }
 
-    public static final ForgeConfigSpec SPEC;
-    public static final ForgeConfigSpec.ConfigValue<String> CLIENT_ID;
-    public static final ForgeConfigSpec.IntValue REDIRECT_PORT;
-    public static final ForgeConfigSpec.IntValue POLL_SECONDS;
-    public static final ForgeConfigSpec.EnumValue<HudMode> HUD_MODE;
-    public static final ForgeConfigSpec.EnumValue<HudCorner> HUD_CORNER;
-    public static final ForgeConfigSpec.DoubleValue HUD_SCALE;
-    public static final ForgeConfigSpec.BooleanValue INVENTORY_BAR;
+    public static final ModConfigSpec SPEC;
+    public static final ModConfigSpec.ConfigValue<String> CLIENT_ID;
+    public static final ModConfigSpec.IntValue REDIRECT_PORT;
+    public static final ModConfigSpec.IntValue POLL_SECONDS;
+    public static final ModConfigSpec.EnumValue<HudMode> HUD_MODE;
+    public static final ModConfigSpec.EnumValue<HudCorner> HUD_CORNER;
+    public static final ModConfigSpec.DoubleValue HUD_SCALE;
+    public static final ModConfigSpec.BooleanValue INVENTORY_BAR;
 
     static {
-        ForgeConfigSpec.Builder b = new ForgeConfigSpec.Builder();
+        ModConfigSpec.Builder b = new ModConfigSpec.Builder();
 
         b.push("spotify");
         CLIENT_ID = b.comment("Client ID de tu app en https://developer.spotify.com/dashboard (se puede pegar desde el juego).")

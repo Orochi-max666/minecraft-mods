@@ -25,7 +25,7 @@ import java.util.concurrent.Executors;
  * y se copia pixel a pixel a un {@link NativeImage}.
  */
 public final class CoverTexture {
-    public static final ResourceLocation LOCATION = new ResourceLocation(SpotifyBarMod.MODID, "cover");
+    public static final ResourceLocation LOCATION = ResourceLocation.fromNamespaceAndPath(SpotifyBarMod.MODID, "cover");
 
     private static final HttpClient HTTP = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(10)).build();
     private static final ExecutorService LOADER = Executors.newSingleThreadExecutor(r -> {

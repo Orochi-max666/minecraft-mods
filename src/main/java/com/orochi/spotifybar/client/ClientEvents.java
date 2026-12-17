@@ -4,19 +4,20 @@ import com.orochi.spotifybar.SpotifyBarMod;
 import com.orochi.spotifybar.config.SpotifyConfig;
 import com.orochi.spotifybar.spotify.SpotifyService;
 import net.minecraft.client.Minecraft;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.client.event.ClientPlayerNetworkEvent;
-import net.minecraftforge.client.event.RegisterGuiOverlaysEvent;
-import net.minecraftforge.client.event.RegisterKeyMappingsEvent;
-import net.minecraftforge.event.TickEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
+import net.minecraft.resources.ResourceLocation;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
+import net.neoforged.neoforge.client.event.ClientTickEvent;
+import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
+import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
 
-/** Registro de teclas/overlay (bus del mod) y reaccion a teclas y a entrar/salir de un mundo (bus de Forge). */
+/** Registro de teclas/overlay (bus del mod) y reaccion a teclas y a entrar/salir de un mundo (bus del juego). */
 public final class ClientEvents {
     private ClientEvents() {}
 
-    @Mod.EventBusSubscriber(modid = SpotifyBarMod.MODID, bus = Mod.EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
+    @EventBusSubscriber(modid = SpotifyBarMod.MODID, bus = EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
     public static final class ModBus {
         private ModBus() {}
 
@@ -29,20 +30,17 @@ public final class ClientEvents {
         }
 
         @SubscribeEvent
-        public static void registerOverlays(RegisterGuiOverlaysEvent event) {
-            event.registerAboveAll("spotify_bar", new SpotifyHud());
+        public static void registerOverlays(RegisterGuiLayersEvent event) {
+            event.registerAboveAll(ResourceLocation.fromNamespaceAndPath(SpotifyBarMod.MODID, "spotify_bar"), new SpotifyHud());
         }
     }
 
-    @Mod.EventBusSubscriber(modid = SpotifyBarMod.MODID, bus = Mod.EventBusSubscriber.Bus.FORGE, value = Dist.CLIENT)
-    public static final class ForgeBus {
-        private ForgeBus() {}
+    @EventBusSubscriber(modid = SpotifyBarMod.MODID, bus = EventBusSubscriber.Bus.GAME, value = Dist.CLIENT)
+    public static final class GameBus {
+        private GameBus() {}
 
         @SubscribeEvent
-        public static void onTick(TickEvent.ClientTickEvent event) {
-            if (event.phase != TickEvent.Phase.END) {
-                return;
-            }
+        public static void onTick(ClientTickEvent.Post event) {
             Minecraft mc = Minecraft.getInstance();
             if (mc.level == null || mc.player == null) {
                 return;

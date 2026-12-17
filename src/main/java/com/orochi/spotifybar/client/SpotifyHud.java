@@ -7,13 +7,13 @@ import com.orochi.spotifybar.spotify.SpotifyModels.Track;
 import com.orochi.spotifybar.spotify.SpotifyService;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
+import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.LayeredDraw;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraftforge.client.gui.overlay.ForgeGui;
-import net.minecraftforge.client.gui.overlay.IGuiOverlay;
 
 /** Barra compacta con la cancion actual, siempre visible en una esquina. */
-public final class SpotifyHud implements IGuiOverlay {
+public final class SpotifyHud implements LayeredDraw.Layer {
     static final int GREEN = 0xFF1DB954;
     static final int GRAY = 0xFFB3B3B3;
 
@@ -27,10 +27,12 @@ public final class SpotifyHud implements IGuiOverlay {
     private long shownUntil;
 
     @Override
-    public void render(ForgeGui gui, GuiGraphics g, float partialTick, int screenWidth, int screenHeight) {
+    public void render(GuiGraphics g, DeltaTracker deltaTracker) {
         Minecraft mc = Minecraft.getInstance();
+        int screenWidth = mc.getWindow().getGuiScaledWidth();
+        int screenHeight = mc.getWindow().getGuiScaledHeight();
         HudMode mode = SpotifyConfig.HUD_MODE.get();
-        if (mode == HudMode.OFF || mc.options.hideGui || mc.options.renderDebug || mc.screen instanceof SpotifyScreen) {
+        if (mode == HudMode.OFF || mc.options.hideGui || mc.getDebugOverlay().showDebugScreen() || mc.screen instanceof SpotifyScreen) {
             return;
         }
         SpotifyService svc = SpotifyClient.service();

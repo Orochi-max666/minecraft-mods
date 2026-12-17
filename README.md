@@ -1,7 +1,7 @@
 # minecraft-mods
 Repository for Minecraft modifications and mods development
 
-## Spotify Bar (Forge 1.20.1)
+## Spotify Bar (NeoForge 1.21.1)
 
 Mod **solo de cliente** que añade una barra para ver, elegir y cambiar la música de Spotify sin salir de Minecraft.
 
@@ -34,7 +34,7 @@ El login usa OAuth con PKCE: **no se necesita ni se guarda ningún client secret
 (`ALWAYS` / `ON_TRACK_CHANGE` / `OFF`), `corner` y `scale`, y en `[inventory]` `enabled`.
 
 ### Compilar
-Requiere **Java 17**.
+Requiere **Java 21** (el que usa Minecraft 1.21.1). La version para Forge 1.20.1 sigue en el historial de git (commit `b787e42`).
 
 ```
 ./gradlew build
@@ -44,5 +44,5 @@ El `.jar` queda en `build/libs/`. GitHub Actions también lo compila en cada pus
 
 ### Estructura
 - `spotify/` — login PKCE, cliente de la API y servicio con sondeo. No depende de Minecraft.
-- `client/` — HUD, pantalla, teclas y textura de portada (Forge/Minecraft).
+- `client/` — HUD, pantalla, teclas y textura de portada (NeoForge/Minecraft).
 - `config/` — configuración de cliente.

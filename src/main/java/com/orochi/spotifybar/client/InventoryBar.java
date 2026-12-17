@@ -13,10 +13,10 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen;
 import net.minecraft.network.chat.Component;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.client.event.ScreenEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.client.event.ScreenEvent;
 
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
@@ -26,7 +26,7 @@ import java.util.concurrent.CompletableFuture;
  * En esas pantallas el cursor esta libre, asi que la tira es totalmente clicable: controles, progreso,
  * volumen y un desplegable con tus playlists.
  */
-@Mod.EventBusSubscriber(modid = SpotifyBarMod.MODID, bus = Mod.EventBusSubscriber.Bus.FORGE, value = Dist.CLIENT)
+@EventBusSubscriber(modid = SpotifyBarMod.MODID, bus = EventBusSubscriber.Bus.GAME, value = Dist.CLIENT)
 public final class InventoryBar {
     private static final int HEIGHT = 40;
     private static final int MAX_WIDTH = 400;
@@ -401,7 +401,7 @@ public final class InventoryBar {
         Layout l = layout((AbstractContainerScreen<?>) event.getScreen());
         if (open && l.dropdown().contains(event.getMouseX(), event.getMouseY())) {
             int max = Math.max(0, playlists.size() * ROW - (l.dropdown().h() - 4));
-            scroll = (int) Math.max(0, Math.min(max, scroll - event.getScrollDelta() * ROW));
+            scroll = (int) Math.max(0, Math.min(max, scroll - event.getScrollDeltaY() * ROW));
             event.setCanceled(true);
         }
     }
